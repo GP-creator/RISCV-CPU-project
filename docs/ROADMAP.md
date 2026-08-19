@@ -8,7 +8,7 @@ passes its own tests, and lints clean before it is pushed. Nothing half-finished
 
 - [x] **Stage 0** — Environment. Verilator 5.x, GTKWave, Python 3, pytest, make, git; `--binary` mode confirmed working.
 - [x] **Stage 1** — Repo bootstrap. Directory tree, `.gitignore`, `.gitattributes`, MIT `LICENSE`, README stub, this roadmap, Makefile skeleton.
-- [ ] **Stage 2** — Shared constants package. `rtl/common/rv32i_pkg.sv` — opcodes, ALU encodings, immediate format and mux selectors, funct3 constants.
+- [x] **Stage 2** — Shared constants package. `rtl/common/rv32i_pkg.sv` — opcodes, ALU encodings, immediate format and mux selectors, funct3 constants.
 
 ## Phase 1 — Leaf modules, each verified in isolation
 
