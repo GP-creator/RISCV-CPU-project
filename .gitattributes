@@ -1,0 +1,14 @@
+#normalize line endings so the repo stays LF regardless of host OS
+* text=auto eol=lf
+
+#GitHub's linguist guesses .sv wrong often enough to be worth stating
+*.sv  linguist-language=SystemVerilog
+*.svh linguist-language=SystemVerilog
+
+#RISC-V assembly tests are the project's second language, not vendored noise
+*.S   linguist-language=Assembly
+*.s   linguist-language=Assembly
+
+#generated hex and listing files should not count toward the language bar
+*.hex linguist-generated=true
+*.lst linguist-generated=true
