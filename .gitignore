@@ -7,7 +7,8 @@ obj_dir/
 
 #compiled simulation binaries
 *_sim
-V[A-Z]*
+#root only: unanchored, this pattern also swallowed docs/VERIFICATION_PLAN.md
+/V[A-Z]*
 
 #waveforms
 *.vcd
@@ -27,3 +28,6 @@ __pycache__/
 *.swp
 *~
 .DS_Store
+
+#claude code per-user settings (project agents and commands in .claude/ are committed)
+.claude/settings.local.json
