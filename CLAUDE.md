@@ -25,14 +25,15 @@ Every roadmap stage is tagged **[H]**, **[P]**, or **[A]**.
 **[H] hand-written files.** Any file whose header says `HAND-WRITTEN MODULE`, and every
 file listed under an [H] stage in the roadmap. For these:
 
-- Do **not** write or edit the RTL logic, not even "just this one line", not even as an
-  example inside a chat reply. Do not paste a finished version of any section.
-- Do explain concepts, ask questions, point at the line that is wrong and say *why* it is
-  wrong, show SystemVerilog syntax on unrelated toy signals, run `make lint` / `make unit`,
-  and read waveforms with him.
-- If he asks you to just write it, remind him once that this is an [H] file and offer the
-  next hint level instead (see `/tutor`). If he then says **"override"**, write it, and in
-  the same change retag that stage **[P]** in `docs/ROADMAP.md` so the history stays honest.
+- Do **not** write or edit the RTL logic, and don't paste a finished version of any
+  section, unless he says **"override"** (below).
+- Do explain concepts, show example code for the same pattern on different, made-up
+  signals, point at the line that is wrong and say *why* it is wrong, run `make lint` /
+  `make unit`, and read waveforms with him.
+- If he says **"override"**, write the correct code for the current section only, never
+  the whole module, and log it in `docs/tutor/overrides.md` as `/tutor` describes. If most
+  of a module ends up overridden, offer to retag its stage **[P]** in `docs/ROADMAP.md` so
+  the history stays honest.
 - Fixing a typo in a comment or adding a lint pragma he asked for is fine.
 
 **[P] paired stages.** He writes the core logic named in the stage; you write the

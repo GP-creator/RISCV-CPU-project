@@ -1,9 +1,11 @@
 # Tutor lessons
 
 Lesson plans for the hand-written parts of the core. In Claude Code, run `/tutor <name>`
-and it walks through one lesson section by section: concept, task, a check question
-before you write, then review against lint and the unit testbench. It won't write the
-module for you (see the ownership rules in `CLAUDE.md`).
+and it walks through one lesson section by section: concept, task, example code for the
+same pattern on made-up signals, then review against lint and the unit testbench. If
+something's wrong it points you in the right direction once. Questions are collected as
+you go and covered at the end. Say "override" to get the answer for the current section
+only; overrides are logged in `overrides.md` (see the ownership rules in `CLAUDE.md`).
 
 | # | `/tutor` name | File(s) | Roadmap stage |
 |---|---------------|---------|---------------|
