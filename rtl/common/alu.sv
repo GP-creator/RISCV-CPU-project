@@ -1,75 +1,82 @@
-//=============================================================================
-//alu - RV32I integer arithmetic/logic unit
-//
-//Purely combinational. Takes two 32-bit operands and a 4-bit op code from
-//rv32i_pkg and produces one 32-bit result. No flags come out of here: branch
-//comparisons live in branch_unit, which leaves this ALU free to compute the
-//branch target (pc + imm) in the same cycle.
-//
-//HAND-WRITTEN MODULE. The port list below is the contract that tb/unit/tb_alu.sv
-//and the decoder depend on - do not change it. Everything between the TODO
-//markers is yours. Lesson plan: docs/tutor/01_alu.md (run `/tutor alu` in
-//Claude Code to be walked through it section by section).
-//
-//Check your work with:   make unit MOD=alu
-//=============================================================================
-
-//SKELETON ONLY: the inputs are unused until you fill in the sections below, and
-//-Wall would fail `make lint` on that. Delete this pragma, the matching lint_on
-//at the bottom of the file, and the placeholder assignment once section 4 is in.
-/* verilator lint_off UNUSEDSIGNAL */
-
 module alu
   import rv32i_pkg::*;
 (
-  input  logic [XLEN-1:0]     a_i,      //operand A (rs1, pc, or zero - see OP_A_*)
-  input  logic [XLEN-1:0]     b_i,      //operand B (rs2 or immediate - see OP_B_*)
-  input  logic [ALU_OP_W-1:0] op_i,     //ALU_ADD, ALU_SUB, ... from rv32i_pkg
+  input  logic [XLEN-1:0]     a_i,
+  input  logic [XLEN-1:0]     b_i,
+  input  logic [ALU_OP_W-1:0] op_i,
   output logic [XLEN-1:0]     result_o
 );
 
-  //---------------------------------------------------------------------------
-  //TODO section 1 - shift amount
-  //
-  //RV32I shifts only ever look at the low 5 bits of operand B. Pull those out
-  //into their own named signal here so the shift code below reads cleanly.
-  //Question to answer in a comment: why 5 bits and not 6 or 32?
-  //---------------------------------------------------------------------------
+  //section 1 - shift amount
+  //5 bits = 0 to 31, enough for every bit position in a 32-bit register.
+  //6 bits would be RV64 (64-bit regs). Shifting by 32+ means nothing here,
+  //so the spec ignores b_i[31:5] and SLLI/SRLI/SRAI only encode 5 bits.
+  logic [4:0] shamt;
+  assign shamt = b_i[4:0];
 
+  //section 2 - add / subtract
+  //two's complement: a - b = a + ~b + 1, so the same adder hardware works
+  //for both. Overflow just wraps around, RV32I has no overflow flag.
+  logic [XLEN-1:0] sum;
+  logic [XLEN-1:0] diff;
+  assign sum  = a_i + b_i;
+  assign diff = a_i - b_i;
 
-  //---------------------------------------------------------------------------
-  //TODO section 2 - add / subtract
-  //
-  //ADD and SUB. Start with the obvious version (two operators). Once the test
-  //passes, the lesson asks you to try a version that uses ONE adder for both -
-  //keep whichever you can explain best in an interview.
-  //---------------------------------------------------------------------------
+  //section 3 - set-less-than
+  //same bits, different meaning: 32'hFFFF_FFFF is -1 signed but
+  //4,294,967,295 unsigned. So -1 < 1 is true for SLT, false for SLTU.
+  logic signed [XLEN-1:0] a_signed;
+  logic signed [XLEN-1:0] b_signed;
+  assign a_signed = a_i;
+  assign b_signed = b_i;
 
+  //overflow trap: diff[31] alone is NOT a safe "a < b" check.
+  //ex: a = 32'h8000_0000 (most negative), b = 1, so a - b wraps to positive.
+  //a signed compare avoids this. In gates it is a 2:1 mux:
+  //signs differ -> answer is a[31], signs match -> diff[31] is safe.
+  logic slt_bit;
+  logic sltu_bit;
+  assign slt_bit  = (a_signed < b_signed);  //signed compare
+  assign sltu_bit = (a_i < b_i);            //unsigned compare (borrow out)
 
-  //---------------------------------------------------------------------------
-  //TODO section 3 - set-less-than (signed and unsigned)
-  //
-  //SLT and SLTU return 32'd1 or 32'd0. The two differ only in how the operands
-  //are interpreted. Think about what 32'hFFFF_FFFF means in each case.
-  //---------------------------------------------------------------------------
+  //result is a full register value, so zero-extend the 1-bit answer
+  logic [XLEN-1:0] slt_result;
+  logic [XLEN-1:0] sltu_result;
+  assign slt_result  = {{(XLEN-1){1'b0}}, slt_bit};
+  assign sltu_result = {{(XLEN-1){1'b0}}, sltu_bit};
 
+  //shifters
+  //SLL/SRL fill with 0s. SRA fills with the sign bit (a_i[31]).
+  //SRA gets its own line on purpose: SV decides signedness from the WHOLE
+  //expression, so putting it in a ternary next to an unsigned SRL turns
+  //$signed() back into unsigned and >>> fills with 0s instead of the sign.
+  logic [XLEN-1:0] sll_result;
+  logic [XLEN-1:0] srl_result;
+  logic [XLEN-1:0] sra_result;
+  assign sll_result = a_i << shamt;
+  assign srl_result = a_i >> shamt;
+  assign sra_result = a_signed >>> shamt;
 
-  //---------------------------------------------------------------------------
-  //TODO section 4 - the result mux
-  //
-  //One always_comb block with a case on op_i that covers all ten ALU_* codes
-  //plus a default. Logic ops (AND/OR/XOR) and the three shifts go here directly.
-  //
-  //Watch out for SRA. `>>>` only sign-fills when the expression it sits in is
-  //signed - and SystemVerilog decides that from the WHOLE expression, not just
-  //the operand you wrapped in $signed(). The randomized test will catch it if
-  //you get this wrong; the lesson explains why it happens.
-  //---------------------------------------------------------------------------
-
+  //section 4 - the result mux
+  //every unit above computes all the time in parallel. This case is the
+  //mux: op_i is the select, each arm is one mux input.
+  //default before the case + default arm = output driven on every path,
+  //so no latch gets inferred.
   always_comb begin
-    result_o = '0; //placeholder so the file lints before you start - replace me
+    result_o = '0;
+    case (op_i)
+      ALU_ADD:  result_o = sum;
+      ALU_SUB:  result_o = diff;
+      ALU_AND:  result_o = a_i & b_i;
+      ALU_OR:   result_o = a_i | b_i;
+      ALU_XOR:  result_o = a_i ^ b_i;
+      ALU_SLL:  result_o = sll_result;
+      ALU_SRL:  result_o = srl_result;
+      ALU_SRA:  result_o = sra_result;
+      ALU_SLT:  result_o = slt_result;
+      ALU_SLTU: result_o = sltu_result;
+      default:  result_o = '0;  //unused op codes output 0
+    endcase
   end
 
 endmodule
-
-/* verilator lint_on UNUSEDSIGNAL */ //SKELETON ONLY - delete with the lint_off above
