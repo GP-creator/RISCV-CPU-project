@@ -22,12 +22,12 @@ status, and [docs/VERIFICATION_PLAN.md](docs/VERIFICATION_PLAN.md) for what is c
 Two working modes, and each stage in the roadmap says which one it used.
 
 - **Hand-written RTL.** The datapath, the leaf modules, and the pipeline hazard logic are
-  written by hand. Claude Code is set up as a tutor for these (`/tutor <module>`): it walks
-  through the design section by section and reviews the result, but does not write it.
+  written by hand against a fixed port contract ([`docs/contracts/`](docs/contracts/)).
+  Agents review this RTL and verify it, but don't write it.
 - **Agent-built verification infrastructure.** The co-simulation harness, random program
   generator, coverage collection, and CI are built with Claude Code agents, and a set of
   project-specific subagents in [`.claude/agents/`](.claude/agents/) run the verification
-  loop: writing unit testbenches from the spec without reading the RTL, triaging failing
+  loop: writing unit testbenches from the spec and port contract without reading the RTL, triaging failing
   seeds down to minimal reproducers, closing coverage holes, and running mutation campaigns.
 
 ## Quick start

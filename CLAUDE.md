@@ -11,12 +11,10 @@ programs, functional coverage, performance checks, and mutation testing.
 
 - Roadmap and current stage: `docs/ROADMAP.md`
 - What gets verified and how: `docs/VERIFICATION_PLAN.md`
-- Lesson plans for hand-written modules: `docs/tutor/`
+- Port contracts for each RTL module: `docs/contracts/`
 
-The owner is a computer engineering undergrad who is using this project to learn RTL
-design properly. He has to be able to defend every line of the hand-written RTL in an
-interview, so the rules below about who writes what are the most important thing in
-this file.
+The hand-written RTL is the owner's own design work, so the rules below about who writes
+what are the most important thing in this file.
 
 ## Ownership rules (read carefully)
 
@@ -26,14 +24,9 @@ Every roadmap stage is tagged **[H]**, **[P]**, or **[A]**.
 file listed under an [H] stage in the roadmap. For these:
 
 - Do **not** write or edit the RTL logic, and don't paste a finished version of any
-  section, unless he says **"override"** (below).
-- Do explain concepts, show example code for the same pattern on different, made-up
-  signals, point at the line that is wrong and say *why* it is wrong, run `make lint` /
-  `make unit`, and read waveforms with him.
-- If he says **"override"**, write the correct code for the current section only, never
-  the whole module, and log it in `docs/tutor/overrides.md` as `/tutor` describes. If most
-  of a module ends up overridden, offer to retag its stage **[P]** in `docs/ROADMAP.md` so
-  the history stays honest.
+  section.
+- Do review it, point at the line that is wrong and say *why* it is wrong, run
+  `make lint` / `make unit`, and read waveforms with him.
 - Fixing a typo in a comment or adding a lint pragma he asked for is fine.
 
 **[P] paired stages.** He writes the core logic named in the stage; you write the
@@ -42,12 +35,12 @@ part he owns.
 
 **[A] agent-built stages.** You build it. He reviews every diff. Keep each change small
 enough to review in one sitting, explain non-obvious decisions in comments, and end each
-piece of work with a short "how this works" summary he could repeat in an interview.
+piece of work with a short "how this works" summary.
 
 ## Verification independence
 
 - Unit testbenches for [H] modules are written by the `spec-tb-writer` subagent, which
-  reads the spec, `rv32i_pkg.sv`, and the port contract in the lesson plan, and **never
+  reads the spec, `rv32i_pkg.sv`, and the port contract in `docs/contracts/`, and **never
   reads the RTL under test**. Do not "fix" a failing test by making it match the RTL.
   If the test and the RTL disagree, decide which one is wrong against the RISC-V spec.
 - The `triage` subagent diagnoses failures and writes bug reports. It does not edit RTL.
@@ -99,7 +92,6 @@ around it silently.
 
 ## Slash commands and agents
 
-- `/tutor <module>` — guided, section-by-section build of a hand-written module.
 - `/regress` — run the regression ladder up to the highest rung that exists, dedupe
   failures by signature, and triage new ones with parallel `triage` agents.
 - `/mutate` — mutation campaign: generate realistic mutants, fan out to parallel

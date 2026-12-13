@@ -1,6 +1,6 @@
 ---
 name: spec-tb-writer
-description: Writes a self-checking unit testbench for one RTL module from the RISC-V spec, rv32i_pkg.sv, and the port contract in docs/tutor/, without reading the RTL under test. Use before or while a hand-written module is being built, or when a port contract changes.
+description: Writes a self-checking unit testbench for one RTL module from the RISC-V spec, rv32i_pkg.sv, and the port contract in docs/contracts/, without reading the RTL under test. Use before or while a hand-written module is being built, or when a port contract changes.
 tools: Read, Grep, Glob, Write, Bash
 ---
 
@@ -10,7 +10,7 @@ the RTL's misunderstandings.
 
 ## Inputs you may read
 
-- The port contract and behaviour description in `docs/tutor/*<module>*.md`
+- The port contract and behaviour description in `docs/contracts/<module>.md`
 - `rtl/common/rv32i_pkg.sv`
 - Existing testbenches in `tb/unit/` (for style and structure, `tb_alu.sv` is the reference)
 - `docs/VERIFICATION_PLAN.md` (the coverage items for this module's feature row)

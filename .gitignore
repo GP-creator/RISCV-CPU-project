@@ -31,3 +31,6 @@ __pycache__/
 
 #claude code per-user settings (project agents and commands in .claude/ are committed)
 .claude/settings.local.json
+
+#per-user Claude Code notes
+CLAUDE.local.md

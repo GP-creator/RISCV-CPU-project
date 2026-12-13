@@ -9,7 +9,7 @@ working modes and the history should say honestly which was which:
 
 | Tag | Meaning |
 |-----|---------|
-| **[H]** | Hand-written. I write every line of RTL. Claude Code acts as a tutor only (`/tutor <module>`): it explains, asks questions, reviews, and runs tests, but does not write the module. |
+| **[H]** | Hand-written. I write every line of RTL. Agents review it, lint it, and verify it against an independently written testbench, but do not write the module. |
 | **[P]** | Paired. I write the core logic; an agent writes scaffolding, flows, and glue around it. |
 | **[A]** | Agent-built. Claude Code agents build it under my direction; I review every diff, and I have to be able to explain it before it merges. |
 
@@ -28,7 +28,7 @@ the port list only, never from my RTL, the same separation a design and a DV tea
 - [x] **Stage 0** — Environment. Verilator 5.x, GTKWave, Python 3, pytest, make, git; `--binary` mode confirmed working.
 - [x] **Stage 1** — Repo bootstrap. Directory tree, `.gitignore`, `.gitattributes`, MIT `LICENSE`, README stub, this roadmap, Makefile skeleton.
 - [x] **Stage 2** — Shared constants package. `rtl/common/rv32i_pkg.sv` — opcodes, ALU encodings, immediate format and mux selectors, funct3 constants.
-- [x] **Stage 2.5** — Working setup. `CLAUDE.md`, tutor and agent definitions under `.claude/`, verification plan, `make unit` flow, ALU skeleton and its testbench.
+- [x] **Stage 2.5** — Working setup. `CLAUDE.md`, agent and command definitions under `.claude/`, port contracts in `docs/contracts/`, verification plan, `make unit` flow, ALU skeleton and its testbench.
 
 ## Phase 1 — Leaf modules, each verified in isolation
 
