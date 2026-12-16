@@ -1,11 +1,11 @@
-//==================================================
 //imm_gen - RV32I immediate generator
 //
 //pulls the immediate out of an instruction and
 //sign-extends it to 32 bits. five formats: I, S,
 //B, U, J. instr[31] is always the sign bit, so
 //sign extension can start before decode finishes
-//==================================================
+
+
 
 module imm_gen
   import rv32i_pkg::*;

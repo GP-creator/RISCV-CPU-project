@@ -1,4 +1,3 @@
-//=============================================================================
 //rv32i_pkg - shared constant definitions for the RV32I implementation
 //
 //Every RTL module in the project imports this package, and both cores
@@ -14,12 +13,13 @@
 //Scope: RV32I base integer set, machine mode only. No CSRs, no interrupts, no
 //privilege levels, no M extension, no compressed instructions. Those exclusions
 //are deliberate and the constants for them are intentionally absent.
-//=============================================================================
+
+
 package rv32i_pkg;
 
   //a constants package declares names for other files to use, so by construction it
   //never uses them itself and -Wall would flag every single one. The suppression is
-  //scoped to this file only; an unused parameter inside a module still fails lint.
+  //scoped to this file only, an unused parameter inside a module still fails lint.
   /* verilator lint_off UNUSEDPARAM */
 
   //---------------------------------------------------------------------------
@@ -32,7 +32,7 @@ package rv32i_pkg;
   //opcodes - instr[6:0]
   //
   //RV32I uses exactly these eleven. The low two bits are 2'b11 on all of them,
-  //which is the marker for a 32-bit (non-compressed) instruction; we do not
+  //which is the marker for a 32-bit (non-compressed) instruction, we do not
   //implement the compressed extension, so anything without those bits set is
   //an illegal instruction rather than a shorter one.
   //---------------------------------------------------------------------------
@@ -119,7 +119,7 @@ package rv32i_pkg;
   //funct3 - branches (opcode BRANCH)
   //
   //Bit 0 inverts the condition (BEQ/BNE, BLT/BGE, BLTU/BGEU) and bit 1 selects
-  //unsigned comparison. The branch unit leans on that regularity; the constants
+  //unsigned comparison. The branch unit leans on that regularity, the constants
   //are here so the testbenches can name the conditions.
   //---------------------------------------------------------------------------
 
@@ -152,7 +152,7 @@ package rv32i_pkg;
   //---------------------------------------------------------------------------
   //SYSTEM and MISC-MEM
   //
-  //ECALL and EBREAK share one opcode and one funct3; only instr[20] tells them
+  //ECALL and EBREAK share one opcode and one funct3, only instr[20] tells them
   //apart. Both halt the simulation here, so the core does not need to
   //distinguish them, but the decoder checks the whole encoding so that a
   //malformed SYSTEM instruction is reported as illegal instead of halting.
@@ -168,7 +168,7 @@ package rv32i_pkg;
   //---------------------------------------------------------------------------
   //immediate format selector
   //
-  //Drives imm_gen. R-type instructions have no immediate; they select IMM_I so
+  //Drives imm_gen. R-type instructions have no immediate, they select IMM_I so
   //that the generator has a defined output rather than an X, and the operand
   //mux ignores it.
   //---------------------------------------------------------------------------
@@ -225,6 +225,63 @@ package rv32i_pkg;
   localparam int unsigned REG_ADDR_W = 5;
   localparam logic [REG_ADDR_W-1:0] REG_ZERO = 5'd0; //x0, hardwired to zero
 
+  //---------------------------------------------------------------------------
+  //pipeline forwarding select
+  //
+  //NONE is zero so a flushed or reset stage, which clears to '0, can never
+  //forward by accident.
+  //---------------------------------------------------------------------------
+
+  localparam int unsigned FWD_SEL_W = 2;
+
+  localparam logic [FWD_SEL_W-1:0] FWD_NONE   = 2'd0; //operand from the register file
+  localparam logic [FWD_SEL_W-1:0] FWD_EX_MEM = 2'd1; //newest producer, one ahead
+  localparam logic [FWD_SEL_W-1:0] FWD_MEM_WB = 2'd2; //producer two ahead
+
   /* verilator lint_on UNUSEDPARAM */
+
+  //---------------------------------------------------------------------------
+  //decoder control bundle
+  //
+  //fields are the ones decoder.sv drives and the cores read. every
+  //state-changing bit is active high so '0 is a safe bubble, which is what the
+  //pipeline flush and the illegal-instruction path both rely on.
+  //---------------------------------------------------------------------------
+
+  typedef struct packed {
+    logic                  illegal;    //not a legal RV32I encoding
+    logic                  reg_we;     //write rd
+    logic                  mem_re;     //load
+    logic                  mem_we;     //store
+    logic                  is_branch;
+    logic                  is_jal;
+    logic                  is_jalr;
+    logic                  halt;       //ECALL / EBREAK
+    logic                  rs1_used;   //hazard unit ignores rs1 when low
+    logic                  rs2_used;   //hazard unit ignores rs2 when low
+    logic [OP_A_SEL_W-1:0] op_a_sel;
+    logic [OP_B_SEL_W-1:0] op_b_sel;
+    logic [IMM_SEL_W-1:0]  imm_sel;
+    logic [ALU_OP_W-1:0]   alu_op;
+    logic [WB_SEL_W-1:0]   wb_sel;
+  } ctrl_t;
+
+  //---------------------------------------------------------------------------
+  //retirement trace
+  //
+  //one retired instruction per cycle, fixed by docs/contracts/core_sc.md.
+  //both cores drive it and cosim compares it against Spike field by field.
+  //---------------------------------------------------------------------------
+
+  typedef struct packed {
+    logic                  valid;      //one instruction retired this cycle
+    logic [XLEN-1:0]       pc;
+    logic [31:0]           insn;
+    logic [REG_ADDR_W-1:0] rd;         //0 if no register write
+    logic [XLEN-1:0]       rd_wdata;   //0 if rd == 0
+    logic [XLEN-1:0]       mem_addr;   //byte address, 0 if no memory access
+    logic [XLEN-1:0]       mem_wdata;  //lane-shifted store data
+    logic [3:0]            mem_wmask;  //0 if not a store
+  } trace_t;
 
 endpackage

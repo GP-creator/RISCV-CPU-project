@@ -1,11 +1,11 @@
-//==================================================
 //branch_unit - RV32I branch condition
 //
 //decides whether a branch is taken. it is its own
 //comparator, not the ALU, because the ALU is busy
 //computing the branch target (pc + imm) in the
 //same cycle. the core ANDs take_o with is_branch
-//==================================================
+
+
 module branch_unit
   import rv32i_pkg::*;
 (
